@@ -37,7 +37,7 @@
 
       USE PARKIND_WAVE, ONLY : JWIM, JWRB, JWRU
 
-      USE YOWMPP   , ONLY : NPROC
+      USE YOWMPP   , ONLY : IRANK    ,NPROC
       USE YOWPARAM , ONLY : LL1D     ,LLUNSTR
       USE YOWSTAT  , ONLY : CDTPRO
       USE YOWSPEC  , ONLY : IJ2NEWIJ
@@ -49,6 +49,7 @@
 #endif
 
       USE YOMHOOK   ,ONLY : LHOOK    ,DR_HOOK, JPHOOK
+      USE EC_LUN   , ONLY : NULERR
 
 ! ----------------------------------------------------------------------
 
@@ -63,17 +64,22 @@
 
       INTEGER(KIND=JWIM) :: LFILE, IUNIT
       INTEGER(KIND=JWIM) :: IFLD, IJ
+      INTEGER(KIND=JWIM) :: IJINF_IN, IJSUP_IN
 
       REAL(KIND=JPHOOK) :: ZHOOK_HANDLE
       REAL(KIND=JWRB),DIMENSION(IJINF:IJSUP) :: RFIELD_G 
 
       LOGICAL :: LLEXIST
+      LOGICAL :: LRSTPARAL_IN, LL1D_IN
+      LOGICAL :: LSTREAM
 
 ! ----------------------------------------------------------------------
 
       IF (LHOOK) CALL DR_HOOK('READSTRESS',0,ZHOOK_HANDLE)
 
-      LFILE=0
+      LSTREAM = .TRUE.   !!! See also *WRITESTRESS* It is a much more efficient way than sequential access
+
+      LFILE = 0
       IF (FILENAME /= ' ') LFILE=LEN_TRIM(FILENAME)
       LLEXIST=.FALSE.
       INQUIRE(FILE=FILENAME(1:LFILE),EXIST=LLEXIST)
@@ -85,40 +91,76 @@
         WRITE (IU06,*) '*  COULD NOT FIND FILE ',FILENAME
         WRITE (IU06,*) '*                                   *'
         WRITE (IU06,*) '*************************************'
-        WRITE (*,*) '*************************************'
-        WRITE (*,*) '*                                   *'
-        WRITE (*,*) '*  ERROR FOLLOWING CALL TO INQUIRE  *'
-        WRITE (*,*) '*  IN READSTRESS :                  *'
-        WRITE (*,*) '*  COULD NOT FIND FILE ',FILENAME
-        WRITE (*,*) '*                                   *'
-        WRITE (*,*) '*************************************'
+        WRITE (NULERR,*) '*************************************'
+        WRITE (NULERR,*) '*                                   *'
+        WRITE (NULERR,*) '*  ERROR FOLLOWING CALL TO INQUIRE  *'
+        WRITE (NULERR,*) '*  IN READSTRESS :                  *'
+        WRITE (NULERR,*) '*  COULD NOT FIND FILE ',FILENAME
+        WRITE (NULERR,*) '*                                   *'
+        WRITE (NULERR,*) '*************************************'
         CALL ABORT1
       ENDIF
-      IUNIT=IWAM_GET_UNIT(IU06, FILENAME(1:LFILE) , 'r', 'u', 0, 'READWRITE')
+      IUNIT=IWAM_GET_UNIT(IU06, FILENAME(1:LFILE) , 'r', 'u', 0, 'READWRITE', LSTREAM=LSTREAM)
 
-      READ(IUNIT) CDTPRO,CDATEWO,CDAWIFL,CDATEFL
+      READ(IUNIT) CDTPRO, CDATEWO, CDAWIFL, CDATEFL, LRSTPARAL_IN, LL1D_IN, IJINF_IN, IJSUP_IN
 
+      IF ( LRSTPARAL ) THEN
+        IF ( LL1D_IN .NEQV. LL1D ) THEN
+          WRITE (NULERR,*) '******************************************************'
+          WRITE (NULERR,*) '*                                                    *'
+          WRITE (NULERR,*) '*  ERROR IN READSTRESS :                             *'
+          WRITE (NULERR,*) '*  RESTART FILE CREATED WITH MODEL DECOMPOSITION : ', LL1D_IN
+          WRITE (NULERR,*) '*  BUT THE CURRENT MODEL DECOMPOSITION IS ', LL1D
+          WRITE (NULERR,*) '*  CHANGE LL1D IN THE INPUT NAMELIST TO BE ', LL1D_IN
+          WRITE (NULERR,*) '*                                                    *'
+          WRITE (NULERR,*) '******************************************************'
+          CALL ABORT1
+        ENDIF
+      ENDIF
+      IF ( IJINF_IN /= IJINF .OR. IJSUP_IN /= IJSUP ) THEN
+        WRITE (NULERR,*) '******************************************************'
+        WRITE (NULERR,*) '*                                                    *'
+        WRITE (NULERR,*) '*  ERROR IN READSTRESS :                             *'
+        WRITE (NULERR,*) '*  FOR IRANK    ,NPROC : ', IRANK    ,NPROC
+        WRITE (NULERR,*) '*  THE SIZE OF THE INPUT RESTART FIELDS DO NOT MATCH *' 
+        WRITE (NULERR,*) '*  IJINF_IN , IJINF : ', IJINF_IN , IJINF
+        WRITE (NULERR,*) '*  IJSUP_IN , IJSUP : ', IJSUP_IN , IJSUP
+        WRITE (NULERR,*) '*  LRSTPARAL_IN, LRSTPARAL : ', LRSTPARAL_IN, LRSTPARAL
+        WRITE (NULERR,*) '*                                                    *'
+        WRITE (NULERR,*) '******************************************************'
+        CALL ABORT1
+      ENDIF
 
       IF (LLUNSTR .AND. .NOT.LRSTPARAL) THEN
 #ifdef WAM_HAVE_UNWAM
-        DO IFLD=1,NREAL
-          READ(IUNIT)(RFIELD_G(IJ),IJ=IJINF,IJSUP)
+        DO IFLD = 1, NREAL
+          READ(IUNIT) RFIELD_G(IJINF:IJSUP)
+
           CALL UNBLKRORD(-1,IJINF,IJSUP,1,1,1,1,RFIELD(1,IFLD),RFIELD_G(1))
         ENDDO
 #else
         CALL WAM_ABORT("UNWAM support not available",__FILENAME__,__LINE__)
 #endif
+
       ELSEIF (LRSTPARAL .OR. LL1D .OR. NPROC == 1) THEN
 !     ALL PE'S READ OR 1D DECOMPOSITION 
-        DO IFLD=1,NREAL
-          READ(IUNIT)(RFIELD(IJ,IFLD),IJ=IJINF,IJSUP)
+        DO IFLD = 1, NREAL
+          READ(IUNIT) RFIELD(IJINF:IJSUP, IFLD)
         ENDDO
+
       ELSE
 !     WHEN 2-D DECOMPOSITION IS USED THEN THE INDEXES IJ ARE
 !     RE-LABELLED BUT THE BINARY INPUT FILES ARE IN THE OLD MAPPING
-        DO IFLD=1,NREAL
-          READ(IUNIT)(RFIELD(IJ2NEWIJ(IJ),IFLD),IJ=IJINF,IJSUP)
+
+        DO IFLD = 1, NREAL
+          READ(IUNIT) RFIELD_G(IJINF:IJSUP)
+
+!         RE-ORDER
+          DO IJ = IJINF, IJSUP
+            RFIELD(IJ2NEWIJ(IJ),IFLD) = RFIELD_G(IJ) 
+          ENDDO
         ENDDO
+
       ENDIF
 
       CLOSE(IUNIT)

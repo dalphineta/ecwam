@@ -75,7 +75,7 @@ SUBROUTINE USERIN (IFORCA, LWCUR)
       USE YOWALTAS , ONLY : NUMALT   ,IBUFRSAT  ,ALTSDTHRSH,ALTBGTHRSH, &
      &            ALTGRTHRSH,HSALTCUT, LALTGRDOUT, LALTPAS, LALTPASSIV, &
      &            XKAPPA2  ,HSCOEFCOR,HSCONSCOR ,LALTCOR   ,LALTLRGR,   &
-     &            LODBRALT ,CSATNAME
+     &            LODBRALT ,CSATNAME ,LRALTPREPROC, LRALTASCII,LRALTAVERAGE
       USE YOWCOUP  , ONLY : LWCOU    ,LWCOU2W  ,LWCOURNW, LWCOUAST,     &
      &             LWCOUHMF, KCOUSTEP , LWFLUX, LWVFLX_SNL,             &
      &             LWNEMOCOUIBR,LWNEMOCOUWRS,                           &
@@ -136,6 +136,7 @@ SUBROUTINE USERIN (IFORCA, LWCUR)
      &            NENSFNB  ,NTOTENS  ,NSYSNB   ,NMETNB   ,CDATEA   ,    &
      &            YCLASS   ,YEXPVER  ,L4VTYPE  ,LFRSTFLD ,LALTAS   ,    &
      &            LSARAS   ,LSARINV  ,ISTREAM  ,NLOCGRB  ,NCONSENSUS,   &
+     &            LSWIMAS  ,                                            &
      &            NDWD     ,NMFR     ,NNCEP    ,NUKM     ,IREFDATE ,    &
      &            LGUST    ,LADEN    ,LSUBGRID ,LLSOURCE ,              &
      &            LNSESTART,                                            &
@@ -175,7 +176,7 @@ SUBROUTINE USERIN (IFORCA, LWCUR)
       LOGICAL, INTENT(IN) :: LWCUR
 
 
-      INTEGER(KIND=JWIM) :: ITG, IC, I, J, ISAT
+      INTEGER(KIND=JWIM) :: ITG, IC, I, J, ISAT, ICOUNT
       INTEGER(KIND=JWIM) :: LEN
       INTEGER(KIND=JWIM) :: IFS_STREAM, KSTREAM
       INTEGER(KIND=JWIM) :: IDELT_NEW
@@ -195,6 +196,7 @@ SUBROUTINE USERIN (IFORCA, LWCUR)
       CHARACTER(LEN=2) :: MARSFCTYPE
       CHARACTER(LEN=3) :: CITG
       CHARACTER(LEN=4) :: CSTREAM
+      CHARACTER(LEN=14) :: CDTASS
       CHARACTER(LEN=256) :: CLFORM
 
       LOGICAL :: LERROR, LASTREAM
@@ -1054,19 +1056,46 @@ SUBROUTINE USERIN (IFORCA, LWCUR)
 
       IF (IASSI == 1) THEN
         WRITE(IU06,*) ' '
-        WRITE(IU06,*) ' WAVE DATA ASSIMILATION IS CARRIED OUT'
-        IF (NASS > 0) THEN
-          WRITE(IU06,*) ' AT DATE(S) '
-          WRITE(IU06,'(2X,A14)') (CASS(I),I=1,NASS)
+        IF (.NOT. LALTAS .AND. .NOT. LSARAS .AND. .NOT. LSWIMAS) THEN
+          WRITE(IU06,*) ' WAVE DATA ASSIMILATION SHOULD BE CARRIED OUT, BUT'
+          WRITE(IU06,*) ' LALTAS, LSARAS AND LSWIMAS ARE ALL FALSE, SO NOTHING WILL BE DONE !!'
         ELSE
-          IF (LWCOU) THEN
-            WRITE(IU06,*) ' AT DATE ', CDATEF
+          WRITE(IU06,*) ' WAVE DATA ASSIMILATION IS CARRIED OUT'
+          IF (NASS > 0) THEN
+            WRITE(IU06,*) ' FOR DATES PRESCRIBED BY THE NAMELIST NAAT:'
           ELSE
-            WRITE(IU06,*) ' UNTIL THE END OF THE ANALYSIS PERIOD'
-            WRITE(IU06,*) ' AT DATE ', CDATEF
+            IF (LWCOU) THEN
+              WRITE(IU06,*) ' FOR DATE = CDATEF'
+              NASS = 1
+              ALLOCATE(CASS(NASS))
+              CASS(1) = CDATEF
+            ELSE IF (IDELALT > 0) THEN
+              WRITE(IU06,*) ' FOR DATES OVER THE ANALYSIS PERIOD DETERMINED BY IDELALT:'
+              CDTASS = CDATEA
+              ICOUNT = 0
+              CALL INCDATE(CDTASS, IDELALT)
+              DO WHILE (CDTASS <= CDATEF)
+                ICOUNT = ICOUNT+1
+                CALL INCDATE(CDTASS, IDELALT)
+              ENDDO
+              IF (ICOUNT > 0 ) THEN
+                NASS = ICOUNT
+                ALLOCATE(CASS(NASS))
+              ENDIF
+              CDTASS = CDATEA
+              DO ICOUNT = 1, NASS
+                CALL INCDATE(CDTASS, IDELALT)
+                CASS(ICOUNT) = CDTASS
+              ENDDO
+            ENDIF
           ENDIF
+        ENDIF
+
+        IF (NASS > 0) THEN
+          WRITE(IU06,'(2X,A14)') (CASS(I),I=1,NASS)
           CALL FLUSH(IU06)
         ENDIF
+
         IF (LALTAS) THEN
           WRITE(IU06,*) ' WITH ALTIMETER DATA IN TIME WINDOW(S) OF '
           WRITE(IU06,*) ' IDELALT = ', IDELALT,' SECONDS'
@@ -1075,6 +1104,25 @@ SUBROUTINE USERIN (IFORCA, LWCUR)
           ELSE
             WRITE(IU06,*) ' CENTERED AROUND THE ASSIMILATION TIME(S) '
           ENDIF
+
+          IF (LRALTPREPROC) THEN
+            WRITE(IU06,*) ' ALTIMETER OBS WERE PREPROCESSED BY RFL4WAM '
+          ELSE
+            WRITE(IU06,*) ' ALTIMETER OBS WERE NOT PREPROCESSED BY RFL4WAM '
+          ENDIF
+
+          IF (LRALTASCII .AND. .NOT. LODBRALT) THEN
+            WRITE(IU06,*) ' THE ALTIMETER DATA ARE IN ASCII FORMAT '
+          ELSE
+            WRITE(IU06,*) ' THE ALTIMETER DATA ARE IN BINARY FORMAT '
+          ENDIF
+
+          IF (LRALTAVERAGE) THEN
+            WRITE(IU06,*) ' RADAR ALTIMETER OBS INPUT HAS BEEN AVERAGED ALONG TRACK '
+          ELSE
+            WRITE(IU06,*) ' RADAR ALTIMETER OBS INPUT HAS NOT BEEN AVERAGED ALONG TRACK '
+          ENDIF
+
           LLNALTGO = .TRUE.
 
           MINBUFRSAT=IBUFRSAT(1)
@@ -1109,7 +1157,7 @@ SUBROUTINE USERIN (IFORCA, LWCUR)
             ENDIF
             WRITE(IU06,*) ' THE THRESHOLD FOR BACKGROUND CHECK IS ', ALTBGTHRSH(ISAT) 
             WRITE(IU06,*) ' THE THRESHOLD FOR GROSS ERROR CHECK IS ', ALTGRTHRSH(ISAT) 
-            IF (HSALTCUT(ISAT) < 999999.) THEN
+            IF (HSALTCUT(ISAT) < 999999._JWRB) THEN
               WRITE(IU06,*) ' THE INPUT MINIMUM WAVE HEIGHT IS ', HSALTCUT(ISAT)
             ELSE
               WRITE(IU06,*) ' THE MINIMUM WAVE HEIGHT WILL BE THE OBSERVATION ERROR.'
@@ -1131,6 +1179,12 @@ SUBROUTINE USERIN (IFORCA, LWCUR)
         IF (LSARAS) THEN
           WRITE(IU06,*) ' '
           WRITE(IU06,*) ' WITH SAR DATA IN TIME WINDOW(S) OF '
+          WRITE(IU06,*) ' IDELALT = ', IDELALT,' SECONDS'
+          WRITE(IU06,*) ' CENTERED AROUND THE ASSIMILATION TIME(S) '
+        ENDIF
+        IF (LSWIMAS) THEN
+          WRITE(IU06,*) ' '
+          WRITE(IU06,*) ' WITH SWIM DATA IN TIME WINDOW(S) OF '
           WRITE(IU06,*) ' IDELALT = ', IDELALT,' SECONDS'
           WRITE(IU06,*) ' CENTERED AROUND THE ASSIMILATION TIME(S) '
         ENDIF
@@ -1796,7 +1850,21 @@ SUBROUTINE USERIN (IFORCA, LWCUR)
             LERROR = .TRUE.
           ENDIF
         ENDDO
+
+      ELSEIF ( NASS <= 0 .AND. IASSI == 1 .AND. MOD(IDELALT,IDELPRO) /= 0 .AND. .NOT.LRESTARTED) THEN
+        WRITE(IU06,*) '*******************************************'
+        WRITE(IU06,*) '*                                         *'
+        WRITE(IU06,*) '*    FATAL ERROR IN SUB. USERIN           *'
+        WRITE(IU06,*) '*    ==========================           *'
+        WRITE(IU06,*) '* THE ASSIMILATION TIMSTEP AND PROPAGATION*'
+        WRITE(IU06,*) '* TIME STEP DO NOT HAVE INTEGER RATIO.    *'
+        WRITE(IU06,*) '* ASSIMILATION TIMSTEP  IDELALT = ', IDELALT
+        WRITE(IU06,*) '* PROPAGATION TIME STEP IDELPRO = ', IDELPRO
+        WRITE(IU06,*) '*                                         *'
+        WRITE(IU06,*) '*******************************************'
+        LERROR = .TRUE.
       ENDIF
+
 
 ! ----------------------------------------------------------------------
 

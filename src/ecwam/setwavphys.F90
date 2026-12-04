@@ -114,8 +114,8 @@ IF (LHOOK) CALL DR_HOOK('SETWAVPHYS',0,ZHOOK_HANDLE)
 
       ELSE IF (IPHYS == 1) THEN
 !       ARDHUIN ET AL. (2010) WIND INPUT PHYSICS
-        ZALP    = 0.008_JWRB
-        TAILFACTOR = 2.5_JWRB
+        ZALP    = 0.006_JWRB
+        TAILFACTOR = 4_JWRB
         TAILFACTOR_PM = 3.0_JWRB
 
 !       ANGULAR ADJUSTMENT PARAMETERS FOR THE GRAVITY-CAPILLARY MODEL
@@ -144,16 +144,16 @@ IF (LHOOK) CALL DR_HOOK('SETWAVPHYS',0,ZHOOK_HANDLE)
 
           Z0TUBMAX = 0.05_JWRB
           Z0RAT = 0.02_JWRB
-          SWELLF4 = 1.15E05_JWRB
-          SWELLF7 = 4.32E05_JWRB
+          SWELLF4 = 1.0E05_JWRB
+          SWELLF7 = 2.3E05_JWRB
 
           SWELLF7M1 = 1.0_JWRB/SWELLF7 
 
           SSDSC5  = 0.0_JWRB
 
           IF(LLNORMAGAM) THEN
-            BETAMAX = 1.39_JWRB
-            TAUWSHELTER = 0.0_JWRB
+            BETAMAX = 1.48_JWRB
+            TAUWSHELTER = 0.4_JWRB
           ELSE
            !!! not yet fully tested !!!
             BETAMAX = 1.44_JWRB

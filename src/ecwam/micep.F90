@@ -77,7 +77,6 @@ SUBROUTINE MICEP (IPARAM, KIJS, KIJL, IFROMIJ, JFROMIJ,    &
       USE YOWPCONS , ONLY : ZMISS
       USE YOWTEST  , ONLY : IU06
       USE YOWCOUP  , ONLY : LWCOU    ,LWNEMOCOUCIC, LWNEMOCOUCIT
-      USE YOWNEMOFLDS, ONLY : LNEMOICEREST
 
       USE YOMHOOK  , ONLY : LHOOK    ,DR_HOOK, JPHOOK
 
@@ -141,7 +140,7 @@ SUBROUTINE MICEP (IPARAM, KIJS, KIJL, IFROMIJ, JFROMIJ,    &
             CICVR(IJ) = NEMOCICOVER(IJ)
           ENDDO
         ENDIF
-      ELSEIF (IPARAM == 31) THEN
+      ELSE
         DO IJ=KIJS,KIJL
           IX = IFROMIJ(IJ)
           IY = JFROMIJ(IJ)
@@ -153,16 +152,6 @@ SUBROUTINE MICEP (IPARAM, KIJS, KIJL, IFROMIJ, JFROMIJ,    &
             CICVR(IJ) = 1.0_JWRB
           ELSE
             CICVR(IJ) = FIELDG%CICOVER(IX,IY)
-          ENDIF
-        ENDDO
-      ELSEIF (IPARAM == 139) THEN
-        DO IJ=KIJS,KIJL
-          IX = IFROMIJ(IJ)
-          IY = JFROMIJ(IJ)
-          IF (FIELDG%CICOVER(IX,IY) < 271.5_JWRB) THEN
-            CICVR(IJ) = 1.0_JWRB
-          ELSE
-            CICVR(IJ) = 0.0_JWRB
           ENDIF
         ENDDO
       ENDIF 
@@ -198,11 +187,7 @@ SUBROUTINE MICEP (IPARAM, KIJS, KIJL, IFROMIJ, JFROMIJ,    &
             IY = JFROMIJ(IJ)
             IF (FIELDG%LKFR(IX,IY) <= 0.0_JWRB ) THEN
 !             if lake cover = 0, we assume open ocean point, then get sea ice thickness directly from NEMO 
-              IF (LNEMOICEREST) THEN
-                CITH(IJ)=NEMOCITHICK(IJ)
-              ELSE
-                CITH(IJ)=CICVR(IJ)*NEMOCITHICK(IJ)
-              ENDIF
+              CITH(IJ)=NEMOCITHICK(IJ)
             ELSE
 !           We should get ice thickness information from atmopsheric model
 !           but it is not yet coded. For now, parameterise it from the cover...
@@ -215,15 +200,9 @@ SUBROUTINE MICEP (IPARAM, KIJS, KIJL, IFROMIJ, JFROMIJ,    &
           ENDDO
 
         ELSE
-          IF (LNEMOICEREST) THEN
-            DO IJ=KIJS,KIJL
-               CITH(IJ)=NEMOCITHICK(IJ)
-            ENDDO
-          ELSE
-            DO IJ=KIJS,KIJL
-               CITH(IJ)=CICVR(IJ)*NEMOCITHICK(IJ)
-            ENDDO
-          ENDIF
+          DO IJ=KIJS,KIJL
+            CITH(IJ)=NEMOCITHICK(IJ)
+          ENDDO
         ENDIF
 
 !       CONSISTENCY CHECK:

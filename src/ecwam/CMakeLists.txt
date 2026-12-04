@@ -31,6 +31,75 @@ list( APPEND unwam_srcs
   unwam/yowunpool.F90
 )
 
+list( APPEND wamda_srcs
+  wamda/altas.F90
+  wamda/avoidpeaks.F90
+  wamda/combinepeaks.F90
+  wamda/confile.F90
+  wamda/crossas.F90
+  wamda/crossw.F90
+  wamda/dev.F90
+  wamda/docombine.F90
+  wamda/fcut_interpolate.F90
+  wamda/fdur.F90
+  wamda/fillgaps.F90
+  wamda/fustar.F90
+  wamda/fwsea.F90
+  wamda/gapinterpol.F90
+  wamda/getwspec.F90
+  wamda/grdata.F90
+  wamda/grfield.F90
+  wamda/gwdwbounds.F90
+  wamda/halfspread.F90
+  wamda/lasttwobins.F90
+  wamda/lowenergy.F90
+  wamda/makeframes.F90
+  wamda/means.F90
+  wamda/mergesarcor.F90
+  wamda/mpbcastsarin.F90
+  wamda/mpexchngsarin.F90
+  wamda/mpmdl4alt.F90
+  wamda/mppewithindist.F90
+  wamda/oifield.F90
+  wamda/onestepapart.F90
+  wamda/optint.F90
+  wamda/partitioning.F90
+  wamda/readecsarspec.F90
+  wamda/readmfsarspec.F90
+  wamda/readsarfct.F90
+  wamda/readsarspec.F90
+  wamda/readsat.F90
+  wamda/rearrngsar.F90
+  wamda/resize_gap_array.F90
+  wamda/resize_getwspec.F90
+  wamda/resize_sarinput.F90
+  wamda/saras.F90
+  wamda/smoothsarspec.F90
+  wamda/sumenergy.F90
+  wamda/swellsep.F90
+  wamda/threshhold.F90
+  wamda/transmeans.F90
+  wamda/transpart.F90
+  wamda/tustreas.F90
+  wamda/update.F90
+  wamda/updatewd.F90
+  wamda/updatewfld.F90
+  wamda/upwspec.F90
+  wamda/wamassi.F90
+  wamda/wamoi.F90
+  wamda/wam_setup_assi.F90
+  wamda/wam_syminv.F90
+  wamda/windsea.F90
+  wamda/writeprtout.F90
+  wamda/writesasout.F90
+  wamda/writediaout.F90
+  wamda/yowcmdlo.F90
+  wamda/yowfct.F90
+  wamda/yowgap.F90
+  wamda/yowlsq.F90
+  wamda/yowsaras.F90
+)
+
 if( NOT TARGET ecwam_intfb )
    ecbuild_generate_fortran_interfaces(
        TARGET ecwam_intfb
@@ -62,6 +131,7 @@ list( APPEND ecwam_srcs
   chnkmin.F90
   cigetdeac.F90
   cimsstrn.F90
+  cpgrbobstrct.F90
   ctcor.F90
   ctuw.F90
   ctuwdrv.F90
@@ -77,10 +147,10 @@ list( APPEND ecwam_srcs
   file_transfer.F90
   findb.F90
   fkmean.F90
+  fld2wam.F90
   fldinter.F90
   fndprt.F90
   frcutindex.F90
-  gc_dispersion.h
   get_preset_wgrib_template.F90
   getbobstrct.F90
   getgrbobstrct.F90
@@ -128,7 +198,6 @@ list( APPEND ecwam_srcs
   mboxb.F90
   mchunk.F90
   mcout.F90
-  means.F90
   meansqs.F90
   meansqs_gc.F90
   meansqs_lf.F90
@@ -367,6 +436,7 @@ list( APPEND ecwam_srcs
   yowwami.F90
   yowwind.F90
   yowwndg.F90
+  yowwvdisp.F90
   z0wave.F90
 )
 
@@ -408,6 +478,11 @@ if( HAVE_UNWAM )
   else()
       set( MPI_Fortran_LIBRARIES ${MPI_SERIAL_LIBRARIES} )
   endif()
+endif()
+
+if( HAVE_WAMDA )
+  list(APPEND ecwam_srcs ${wamda_srcs})
+  list(APPEND ECWAM_DEFINITIONS WITH_WAMASSI)
 endif()
 
 set(MULTIO_LIBRARIES)

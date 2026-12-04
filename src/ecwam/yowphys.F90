@@ -90,7 +90,7 @@
 !     Negative wind input, ARDHUIN et al. 2010:
       REAL(KIND=JWRB), PARAMETER :: SWELLF = 0.66_JWRB ! controls the turbulent swell dissipation
       REAL(KIND=JWRB), PARAMETER :: SWELLF2 = -0.018_JWRB
-      REAL(KIND=JWRB), PARAMETER :: SWELLF3 = 0.022_JWRB
+      REAL(KIND=JWRB), PARAMETER :: SWELLF3 = 0.015_JWRB
       REAL(KIND=JWRB) :: SWELLF4  !! See *SETWAVPHYS*
       REAL(KIND=JWRB), PARAMETER :: SWELLF5 = 1.2_JWRB ! controls the viscous swell dissipation
       REAL(KIND=JWRB), PARAMETER :: SWELLF6 = 1.0_JWRB
@@ -124,7 +124,7 @@
       INTEGER(KIND=JWIM), PARAMETER :: ISB=2_JWIM
       INTEGER(KIND=JWIM), PARAMETER :: IPSAT=2_JWIM
 
-      REAL(KIND=JWRB), PARAMETER :: SSDSC2 = -2.2E-5_JWRB
+      REAL(KIND=JWRB), PARAMETER :: SSDSC2 = -2.6E-5_JWRB
       REAL(KIND=JWRB), PARAMETER :: SSDSC4 = 1.0_JWRB
       REAL(KIND=JWRB), PARAMETER :: SSDSC6 = 0.3_JWRB 
       REAL(KIND=JWRB), PARAMETER :: MICHE = 1.0_JWRB 
@@ -137,7 +137,7 @@
 !!!   then the results are very similar.
 !!!   Converserly, it will be required, in particular for the wave modified fluxes to NEMO
 !!!   when the high frequency tail is not prescribed and used in all calculation
-      REAL(KIND=JWRB), PARAMETER :: SSDSC3 = 0.0_JWRB 
+      REAL(KIND=JWRB), PARAMETER :: SSDSC3 = 0.8_JWRB 
       REAL(KIND=JWRB), PARAMETER :: SSDSBRF1   = 0.5_JWRB
 !     28.16 = 22.0 * 1.6² * 1/2 with  
 !     22.0 (Banner & al. 2000, figure 6) 
