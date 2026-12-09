@@ -923,7 +923,6 @@ ENDIF
               WRITE(IUMAIL,*)''
               WRITE(IUMAIL,*)'          !!!!!! WARNING !!!!!! '
               CLOSE(IUMAIL)
-              CALL SYSTEM (' mail james.steer < MM ' )
             ENDIF
           ENDIF
 
