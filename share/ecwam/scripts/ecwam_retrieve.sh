@@ -54,19 +54,25 @@ SEARCH_LOCATIONS+=(${ecwam_ROOT}/share/ecwam)
 SEARCH_LOCATIONS+=(${PWD})
 SEARCH_LOCATIONS+=(${RUN_DIR})
 
+flag=0
+
 for SEARCH_LOCATION in ${SEARCH_LOCATIONS[*]}; do
+  echo "Searching ${SEARCH_LOCATION}/${FILE_PATH}"
   if [ -f "${SEARCH_LOCATION}/${FILE_PATH}" ]; then
     echo "File was found in: ${SEARCH_LOCATION}/${FILE_PATH}"
     mkdir -p ${LOCATION}
     ln -sf ${SEARCH_LOCATION}/${FILE_PATH} ${TARGET_FILE_PATH}
     echo "Symbolic link is available in LOCATION: ${TARGET_FILE_PATH}"
+    flag=+1
     exit
   fi
+  echo "Searching ${SEARCH_LOCATION}/${FILE}"
   if [ -f "${SEARCH_LOCATION}/${FILE}" ]; then
     echo "File was found in: ${SEARCH_LOCATION}/${FILE}"
     mkdir -p ${LOCATION}
     ln -sf ${SEARCH_LOCATION}/${FILE} ${TARGET_FILE_PATH}
     echo "Symbolic link is available in LOCATION: ${TARGET_FILE_PATH}"
+    flag=+1
     exit
   fi
 done
@@ -155,5 +161,8 @@ done
 #   mkdir -p ${LOCATION}
 #   trace mv ${DOWNLOAD_DIR}/${FILE} ${TARGET_FILE_PATH}
 # }
-
-echo "File is available in LOCATION: ${TARGET_FILE_PATH}"
+if [[ $flag -ge 1 ]]; then
+  echo "File is available in LOCATION: ${TARGET_FILE_PATH}"
+else
+  return 0
+fi
