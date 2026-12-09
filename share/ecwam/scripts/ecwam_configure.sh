@@ -109,7 +109,7 @@ function ecwam_configure {
     iper=1
   elif [[ $wamresol = global10 ]] ; then
     xdella=0.1000000
-    amosop=-78.00000
+    amosop=-90.00000
     amonop=90.00000
     amowep=0.0
     amoeap=359.9000
