@@ -38,6 +38,16 @@ function read_config() {
   ${ECWAM_PYTHON_INTERP} ${SCRIPTS_DIR}/ecwam_read_config.py ${RUN_DIR}/config.yml "$@"
 }
 
+function bool_to_int() {
+    local val
+    val=$(printf '%s' "$1" | tr -d '[:space:]')
+    case "${val^^}" in
+        T|TRUE|1) printf '1\n' ;;
+        F|FALSE|0) printf '0\n' ;;
+        *) printf "ERROR: Invalid boolean '%s'\n" "$1" >&2; return 1 ;;
+    esac
+}
+
 function workdir() {
   cd ${RUN_DIR}
   WORK_DIR=${RUN_DIR}/workdir_${1}_$(date "+%Y.%m.%d-%H.%M.%S")

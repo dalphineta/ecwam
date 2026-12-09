@@ -81,6 +81,9 @@ wamnfre_phys=$(read_config frequencies_phys)
 wamnfre=$(read_config frequencies)
 wambathy=$(read_config bathymetry)
 
+ibounc=$(read_config nesting.coarse_grid_output.enabled --default=F)
+ibounf=$(read_config nesting.fine_grid_input.enabled --default=F)
+
 assert_executable_is_available ${PREPROC}-${prec} || abort 33
 
 # Directory where the output from this job will be saved
@@ -99,6 +102,25 @@ if [[ $wambathy == "aqua" ]]; then
   laqua=true
 else
   laqua=false
+fi
+
+# Nesting
+#########
+
+nesting_bounds=""
+if [[ "$(bool_to_int ${ibounc})" -eq 1 ]]; then
+  n_bounds=$(read_config "nesting.coarse_grid_output.bounds.size" --default 1)
+
+  # Load space-separated values from read_config into 0-indexed Bash arrays
+  amosoc=( $(read_config "nesting.coarse_grid_output.bounds[:].south_lat") )
+  amonoc=( $(read_config "nesting.coarse_grid_output.bounds[:].north_lat") )
+  amowec=( $(read_config "nesting.coarse_grid_output.bounds[:].west_lon") )
+  amoeac=( $(read_config "nesting.coarse_grid_output.bounds[:].east_lon") )
+
+  for (( i=0; i<n_bounds; i++ )); do
+    idx=$(( i + 1 )) # Fortran 1-based indexing
+    nesting_bounds+="  AMOSOC(${idx})=${amosoc[$i]},AMONOC(${idx})=${amonoc[$i]},AMOWEC(${idx})=${amowec[$i]},AMOEAC(${idx})=${amoeac[$i]},"$'\n'
+  done
 fi
 
 #. INPUT FOR PREPRPOC
@@ -132,9 +154,9 @@ cat > procin <<EOF
   IFORM=     1,
   ITEST=     0,
   ITESTB=    4,
-  IBOUNC=    0,
-  IBOUNF=    0, AMOSOC= 0.0, AMONOC= 0.0, AMOWEC= 0.0, AMOEAC= 0.0
-  CLDOMAIN=  '${cldomain}'
+  IBOUNC=    $(bool_to_int ${ibounc}),
+  IBOUNF=    $(bool_to_int ${ibounf}), 
+${nesting_bounds}  CLDOMAIN=  '${cldomain}'
 /
 EOF
 

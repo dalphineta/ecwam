@@ -161,6 +161,10 @@ else
   licerun=F
 fi
 
+ibounc=$(bool_to_int "$(read_config nesting.coarse_grid_output.enabled --default=F)")
+idelbc=$(read_config nesting.coarse_grid_output.output_timestep --default=1)
+ibounf=$(bool_to_int "$(read_config nesting.fine_grid_input.enabled --default=F)")
+
 ppfreq=$(read_config output.fields.at[0].timestep --format=hours --default=02:00)
 
 forcings_file=$(read_config forcings.file)
@@ -303,6 +307,23 @@ if [[ $iassi == 1 ]] ; then
   fi
 fi
 
+# Nesting
+#########
+
+if [[ $ibounc == 1 ]];  then
+  log ${SCRIPTS_DIR}/ecwam_retrieve.sh wam_nested_grids_info ${DATA_DIR}/wam_nested_grids_info || {
+      echo "ERROR: Could not retrieve nested grids info wam_nested_grids_info"
+      exit 4
+}
+fi
+
+if [[ $ibounf == 1 ]];  then
+  log ${SCRIPTS_DIR}/ecwam_retrieve.sh wam_boundary_grid_info ${DATA_DIR}/wam_boundary_grid_info || {
+      echo "ERROR: Could not retrieve nested grids info wam_boundary_grid_info"
+      exit 4
+}
+fi
+
 # NAMELIST
 ##########
 ## See mpuserin.F90
@@ -331,6 +352,9 @@ cat > wam_namelist << EOF
   LLGCBZ0               = ${llgcbz0},
   LLNORMAGAM            = ${llnormagam},
   ISNONLIN              = 0,
+  IBOUNC                = ${ibounc},
+  IBOUNF                = ${ibounf},
+  IDELBC                = ${idelbc},
   LICERUN               = ${licerun},
   LMASKICE              = ${lmaskice},
   LCIWA1                = ${lciwa1},

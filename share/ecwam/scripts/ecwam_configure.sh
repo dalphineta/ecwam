@@ -288,6 +288,21 @@ function ecwam_configure {
     llgrib_obstrt_out=F
     llobstrout=F
     ##!!
+  elif [[ $wamresol = indienxl0025 ]] ; then
+    xdella=0.0250000
+    amosop=-25.90000
+    amonop=-3.50000
+    amowep=32.800000
+    amoeap=67.60000
+    # iper=0
+    # irgg=0
+    ##!!
+    # cldomain=m
+    # llobstrct=F
+    # llgrib_bathy_out=F
+    # llgrib_obstrt_out=F
+    # llobstrout=F
+    ##!!
   elif [[ ${wamresol} = custom ]] ; then
     xdella=3.0
     irgg=0
