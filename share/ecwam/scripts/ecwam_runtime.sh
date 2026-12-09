@@ -19,7 +19,7 @@ ECWAM_CACHE_PATH_DEFAULT=${HOME}/cache/ecwam
 export ECWAM_CACHE_PATH=${ECWAM_CACHE_PATH:-${ECWAM_CACHE_PATH_DEFAULT}}
 export ecwam_ROOT=${ecwam_ROOT:-${SCRIPTS_DIR}/../../..}
 export RUN_DIR=${ECWAM_RUN_DIR:-$(pwd)}
-export DATA_DIR=${ECWAM_DATA_DIR:-${ECWAM_CACHE_PATH}}
+export DATA_DIR=${ECWAM_DATA_PATH:-${ECWAM_CACHE_PATH}}
 export DOWNLOAD_DIR=${DOWNLOAD_DIR:-$(pwd)}
 
 # Names of executables

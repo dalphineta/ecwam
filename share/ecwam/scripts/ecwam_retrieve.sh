@@ -23,7 +23,7 @@ LOCATION=$(dirname ${TARGET_FILE_PATH})
 
 SCRIPTS_DIR="$( cd $( dirname "${BASH_SOURCE[0]}" ) && pwd -P )"
 
-source ${SCRIPTS_DIR}/ecwam_runtime.sh
+# source ${SCRIPTS_DIR}/ecwam_runtime.sh
 
 ################################################################################################
 # 1. Return if FILE is already available
@@ -52,6 +52,7 @@ fi
 
 SEARCH_LOCATIONS+=(${ecwam_ROOT}/share/ecwam)
 SEARCH_LOCATIONS+=(${PWD})
+SEARCH_LOCATIONS+=(${RUN_DIR})
 
 for SEARCH_LOCATION in ${SEARCH_LOCATIONS[*]}; do
   if [ -f "${SEARCH_LOCATION}/${FILE_PATH}" ]; then
@@ -70,89 +71,89 @@ for SEARCH_LOCATION in ${SEARCH_LOCATIONS[*]}; do
   fi
 done
 
-################################################################################################
-# 3. FILE is not found in any path hierarchy. Download from sites.ecmwf.int
+# ################################################################################################
+# # 3. FILE is not found in any path hierarchy. Download from sites.ecmwf.int
 
-ECWAM_URL=https://sites.ecmwf.int/repository/ecwam
+# ECWAM_URL=https://sites.ecmwf.int/repository/ecwam
 
-function command_exists () {
-    type "$1" &> /dev/null ;
-}
+# function command_exists () {
+#     type "$1" &> /dev/null ;
+# }
 
-function trace () {
-  echo "+ $@"
-  eval "$@"
-}
+# function trace () {
+#   echo "+ $@"
+#   eval "$@"
+# }
 
 
-function url_exists () {
-  curl -o/dev/null -sfI "$1"
-}
+# function url_exists () {
+#   curl -o/dev/null -sfI "$1"
+# }
 
-function decompress () {
-  case ${1} in
-    *.gz)  echo "+ gzip  -ckd ${1} > ${2}.decompress"; gzip  -ckd ${1} > ${2}.decompress ;;
-    *.bz2) echo "+ bzip2 -ckd ${1} > ${2}.decompress"; bzip2 -ckd ${1} > ${2}.decompress ;;
-    *.zst) echo "+ zstd  -ckd ${1} > ${2}.decompress"; zstd  -ckd ${1} > ${2}.decompress ;;
-    *)     trace cp ${1} ${2}.decompress ;;
-  esac
-  trace mv ${2}.decompress ${2}
-}
+# function decompress () {
+#   case ${1} in
+#     *.gz)  echo "+ gzip  -ckd ${1} > ${2}.decompress"; gzip  -ckd ${1} > ${2}.decompress ;;
+#     *.bz2) echo "+ bzip2 -ckd ${1} > ${2}.decompress"; bzip2 -ckd ${1} > ${2}.decompress ;;
+#     *.zst) echo "+ zstd  -ckd ${1} > ${2}.decompress"; zstd  -ckd ${1} > ${2}.decompress ;;
+#     *)     trace cp ${1} ${2}.decompress ;;
+#   esac
+#   trace mv ${2}.decompress ${2}
+# }
 
-function url() {
-  if   ( command_exists zstd  ) && ( url_exists ${ECWAM_URL}/${1}.zst ); then
-    echo ${ECWAM_URL}/${1}.zst
-  elif ( command_exists bzip2 ) && ( url_exists ${ECWAM_URL}/${1}.bz2 ); then
-    echo ${ECWAM_URL}/${1}.bz2
-  elif ( command_exists gzip  ) && ( url_exists ${ECWAM_URL}/${1}.gz  ); then
-    echo ${ECWAM_URL}/${1}.gz
-  elif ( url_exists ${ECWAM_URL}/${1} ); then
-    echo ${ECWAM_URL}/${1}
-  else
-    echo "URL_NOT_FOUND"
-  fi
-}
+# function url() {
+#   if   ( command_exists zstd  ) && ( url_exists ${ECWAM_URL}/${1}.zst ); then
+#     echo ${ECWAM_URL}/${1}.zst
+#   elif ( command_exists bzip2 ) && ( url_exists ${ECWAM_URL}/${1}.bz2 ); then
+#     echo ${ECWAM_URL}/${1}.bz2
+#   elif ( command_exists gzip  ) && ( url_exists ${ECWAM_URL}/${1}.gz  ); then
+#     echo ${ECWAM_URL}/${1}.gz
+#   elif ( url_exists ${ECWAM_URL}/${1} ); then
+#     echo ${ECWAM_URL}/${1}
+#   else
+#     echo "URL_NOT_FOUND"
+#   fi
+# }
 
-if [ ! -f "${DOWNLOAD_DIR}/${FILE}" ]; then
-  mkdir -p ${DOWNLOAD_DIR} && cd ${DOWNLOAD_DIR}
+# if [ ! -f "${DOWNLOAD_DIR}/${FILE}" ]; then
+#   mkdir -p ${DOWNLOAD_DIR} && cd ${DOWNLOAD_DIR}
 
-  ### From here ...
-  # This is not ideal, just saves a download of compressed ETOPO1/ETOPO2 dataset on HPC.
-  # Better would be that the uncompressed bathymetry is present in a directory part of ECWAM_DATA_PATH
-  if [ -f ~rdx/data/wave/bathymetry_data/${FILE}.gz ]; then
-    FILE_RDX_PATH=~rdx/data/wave/bathymetry_data/${FILE}.gz
-    echo "File was found in ${FILE_RDX_PATH}"
-    FILE_COMPRESSED=$(basename ${FILE_RDX_PATH})
-    ln -sf ${FILE_RDX_PATH} ${FILE_COMPRESSED}
-  ### ... until here
-  else
-    URL=$(url ${FILE_PATH})
-    url_exists ${URL} || {
-      echo "${FILE_PATH} or ${FILE} were not found in any search location."
-      echo "A suitable download URL is also not available."
-      echo "Tried: ${ECWAM_URL}/${FILE_PATH}"
-      exit 1
-    }
-    FILE_COMPRESSED=$(basename ${URL})
-  fi
-  if [ ! -f ${FILE_COMPRESSED} ]; then
-    echo "Downloading from URL: ${URL}"
-    trace curl -L -C - "${URL}" --output ${FILE_COMPRESSED}.download
-    trace mv ${FILE_COMPRESSED}.download ${FILE_COMPRESSED}
-    echo "Download completed"
-  fi
-  if [ "${FILE}" != "${FILE_COMPRESSED}" ]; then
-    echo "Decompressing ${FILE_COMPRESSED}"
-    decompress ${FILE_COMPRESSED} ${FILE}
-    echo "Decompression completed"
-    rm ${FILE_COMPRESSED}
-  fi
-fi
+#   ### From here ...
+#   # This is not ideal, just saves a download of compressed ETOPO1/ETOPO2 dataset on HPC.
+#   # Better would be that the uncompressed bathymetry is present in a directory part of ECWAM_DATA_PATH
+#   if [ -f ~rdx/data/wave/bathymetry_data/${FILE}.gz ]; then
+#     FILE_RDX_PATH=~rdx/data/wave/bathymetry_data/${FILE}.gz
+#     echo "File was found in ${FILE_RDX_PATH}"
+#     FILE_COMPRESSED=$(basename ${FILE_RDX_PATH})
+#     ln -sf ${FILE_RDX_PATH} ${FILE_COMPRESSED}
+#   ### ... until here
+#   else
+#     URL=$(url ${FILE_PATH})
+#     url_exists ${URL} || {
+#       echo "${FILE_PATH} or ${FILE} were not found in any search location."
+#       echo "A suitable download URL is also not available."
+#       echo "Tried: ${ECWAM_URL}/${FILE_PATH}"
+#       exit 1
+#     }
+#     FILE_COMPRESSED=$(basename ${URL})
+#   fi
+#   if [ ! -f ${FILE_COMPRESSED} ]; then
+#     echo "Downloading from URL: ${URL}"
+#     trace curl -L -C - "${URL}" --output ${FILE_COMPRESSED}.download
+#     trace mv ${FILE_COMPRESSED}.download ${FILE_COMPRESSED}
+#     echo "Download completed"
+#   fi
+#   if [ "${FILE}" != "${FILE_COMPRESSED}" ]; then
+#     echo "Decompressing ${FILE_COMPRESSED}"
+#     decompress ${FILE_COMPRESSED} ${FILE}
+#     echo "Decompression completed"
+#     rm ${FILE_COMPRESSED}
+#   fi
+# fi
 
-cmp -s ${DOWNLOAD_DIR}/${FILE} ${TARGET_FILE_PATH} || {
-  echo "Moving file to LOCATION"
-  mkdir -p ${LOCATION}
-  trace mv ${DOWNLOAD_DIR}/${FILE} ${TARGET_FILE_PATH}
-}
+# cmp -s ${DOWNLOAD_DIR}/${FILE} ${TARGET_FILE_PATH} || {
+#   echo "Moving file to LOCATION"
+#   mkdir -p ${LOCATION}
+#   trace mv ${DOWNLOAD_DIR}/${FILE} ${TARGET_FILE_PATH}
+# }
 
 echo "File is available in LOCATION: ${TARGET_FILE_PATH}"
