@@ -682,31 +682,31 @@
         HSALTCUT(ISAT) = 0.1_JWRB
         LALTGRDOUT(ISAT)  = .TRUE.
       ENDDO
-!     AS DEFINED AT ECMWF
+!     AS DEFINED AT MF
       IBUFRSAT(1) = 1
-      CSATNAME(1) = 'ERS-1'
+      CSATNAME(1) = 'JASON'
       IBUFRSAT(2) = 2
-      CSATNAME(2) = 'ERS-2'
-      IBUFRSAT(3) = 60
-      CSATNAME(3) = 'ENVISAT'
-      IBUFRSAT(4) = 260
-      CSATNAME(4) = 'JASON-1'
-      IBUFRSAT(5) = 261
-      CSATNAME(5) = 'JASON-2'
-      IBUFRSAT(6) = 47
-      CSATNAME(6) = 'CRYOSAT-2'
-      IBUFRSAT(7) = 441
-      CSATNAME(7) = 'SARAL'
-      IBUFRSAT(8) = 262
-      CSATNAME(8) = 'JASON-3'
-      IBUFRSAT(9) = 61
-      CSATNAME(9) = 'Sentinel-3A'
-      IBUFRSAT(10) = 65
-      CSATNAME(10) = 'Sentinel-3B'
-      IBUFRSAT(11) = 66
-      CSATNAME(11) = 'Sentinel-6A'
-      IBUFRSAT(12) = 67
-      CSATNAME(12) = 'Sentinel-6B'
+      CSATNAME(2) = 'SARAL'
+      IBUFRSAT(3) = 3
+      CSATNAME(3) = 'CRYOSAT-2'
+      IBUFRSAT(4) = 4
+      CSATNAME(4) = 'SENTINEL-3'
+      IBUFRSAT(5) = 5
+      CSATNAME(5) = 'CFOSAT'
+      IBUFRSAT(6) = 6
+      CSATNAME(6) = 'SENTINEL-6'
+      IBUFRSAT(7) = 7
+      CSATNAME(7) = 'SWOT'
+!      IBUFRSAT(8) = 262
+!      CSATNAME(8) = 'JASON-3'
+!      IBUFRSAT(9) = 61
+!      CSATNAME(9) = 'Sentinel-3A'
+!      IBUFRSAT(10) = 65
+!      CSATNAME(10) = 'Sentinel-3B'
+!      IBUFRSAT(11) = 66
+!      CSATNAME(11) = 'Sentinel-6A'
+!      IBUFRSAT(12) = 67
+!      CSATNAME(12) = 'Sentinel-6B'
 
       L4VTYPE   = .FALSE.
 
