@@ -220,7 +220,11 @@ log ${SCRIPTS_DIR}/ecwam_retrieve.sh ${forcings_file} ${DATA_DIR}/${forcings_fil
   exit 4
 }
 
-ln -s ${DATA_DIR}/${forcings_file} sfcwindin
+if [[ ! -e "$RUN_DIR/${forcings_file}" || "$(readlink -f $RUN_DIR"/${forcings_file}")" != "${DATA_DIR}/${forcings_file}" ]]; then
+  ln -s ${RUN_DIR}/${forcings_file} sfcwindin
+else
+  ln -s ${DATA_DIR}/${forcings_file} sfcwindin
+fi
 
 # ${SCRIPTS_DIR}/generate_mars_request_oper_analysis_forecast.py --grid=O48 --date=${begofrn} --steps=12 --target=ecwam_forcings.grib | mars
 # mv ecwam_forcings.grib ${RUN_DIR}/ecwam_forcings.grib

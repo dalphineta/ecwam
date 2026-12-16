@@ -275,8 +275,11 @@ log ${SCRIPTS_DIR}/ecwam_retrieve.sh ${forcings_file} ${DATA_DIR}/${forcings_fil
   exit 4
 }
 
-ln -s ${DATA_DIR}/${forcings_file} sfcwindin
-
+if [[ ! -e "$RUN_DIR/${forcings_file}" || "$(readlink -f $RUN_DIR"/${forcings_file}")" != "${DATA_DIR}/${forcings_file}" ]]; then
+  ln -s ${RUN_DIR}/${forcings_file} sfcwindin
+else
+  ln -s ${DATA_DIR}/${forcings_file} sfcwindin
+fi
 
 # Surface currents (if needed)
 ##############################
@@ -285,8 +288,12 @@ if [ "${currents_file}" != NOTFOUND ]; then
     echo "ERROR: Could not retrieve surface currents ${currents_file}"
     exit 4
 }
+  if [[ ! -e "$RUN_DIR/${currents_file}" || "$(readlink -f $RUN_DIR"/${currents_file}")" != "${DATA_DIR}/${currents_file}" ]]; then
+    ln -s ${RUN_DIR}/${currents_file} currents
+  else
+    ln -s ${DATA_DIR}/${currents_file} currents 
+  fi
 
-  ln -s ${DATA_DIR}/${currents_file} currents 
 fi
 
 # Data for data analysis
@@ -298,7 +305,11 @@ if [[ $iassi == 1 ]] ; then
       echo "ERROR: Could not retrieve altimeter data in ${altimeter_data_file}"
       exit 4
 }
-    tar xvf ${DATA_DIR}/${altimeter_data_file}
+    if [[ ! -e "$RUN_DIR/${altimeter_data_file}" || $RUN_DIR"/${altimeter_data_file}" -nt "${DATA_DIR}/${altimeter_data_file}" ]]; then
+      tar xvf ${RUN_DIR}/${altimeter_data_file}
+    else
+      tar xvf ${DATA_DIR}/${altimeter_data_file} 
+    fi
     ls -ltr
 
   else
@@ -315,6 +326,12 @@ if [[ $ibounc == 1 ]];  then
       echo "ERROR: Could not retrieve nested grids info wam_nested_grids_info"
       exit 4
 }
+
+  if [[ ! -e "$RUN_DIR/wam_nested_grids_info" || "$(readlink -f $RUN_DIR"/wam_nested_grids_info")" != "${DATA_DIR}/wam_nested_grids_info" ]]; then
+    ln -s ${RUN_DIR}/wam_nested_grids_info wam_nested_grids_info
+  else
+    ln -s ${DATA_DIR}/wam_nested_grids_info wam_nested_grids_info
+  fi
 fi
 
 if [[ $ibounf == 1 ]];  then
@@ -322,6 +339,11 @@ if [[ $ibounf == 1 ]];  then
       echo "ERROR: Could not retrieve nested grids info wam_boundary_grid_info"
       exit 4
 }
+  if [[ ! -e "$RUN_DIR/wam_boundary_grid_info" || "$(readlink -f $RUN_DIR"/wam_boundary_grid_info")" != "${DATA_DIR}/wam_boundary_grid_info" ]]; then
+    ln -s ${RUN_DIR}/wam_boundary_grid_info wam_boundary_grid_info
+  else
+    ln -s ${DATA_DIR}/wam_boundary_grid_info wam_boundary_grid_info
+  fi
 fi
 
 # NAMELIST
