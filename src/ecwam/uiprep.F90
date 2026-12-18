@@ -532,21 +532,21 @@
 !*    2.6 NESTED GRID INFORMATION.
 !         ------------------------
 
-      IF ((IBOUNC == 1 .OR. IBOUNF == 1) .AND. IRGG == 1) THEN
-        WRITE (IU06,*) '**********************************************'
-        WRITE (IU06,*) '*                                            *'
-        WRITE (IU06,*) '*       FATAL ERROR IN SUB. UIPREP           *'
-        WRITE (IU06,*) '*       ==========================           *'
-        WRITE (IU06,*) '*                                            *'
-        WRITE (IU06,*) '* THE NESTING OPTION DOES NOT WORK FOR       *'
-        WRITE (IU06,*) '* IRREGULAR ALT-LON GRID                     *' 
-        WRITE (IU06,*) '* IRGG = ',IRGG
-        WRITE (IU06,*) '* IBOUNC = ',IBOUNC
-        WRITE (IU06,*) '* IBOUNF = ',IBOUNF
-        WRITE (IU06,*) '*                                            *'
-        WRITE (IU06,*) '**********************************************'
-        CALL WAM_ABORT(__FILENAME__,__LINE__)
-      ENDIF
+!      IF ((IBOUNC == 1 .OR. IBOUNF == 1) .AND. IRGG == 1) THEN
+!        WRITE (IU06,*) '**********************************************'
+!        WRITE (IU06,*) '*                                            *'
+!        WRITE (IU06,*) '*       FATAL ERROR IN SUB. UIPREP           *'
+!        WRITE (IU06,*) '*       ==========================           *'
+!        WRITE (IU06,*) '*                                            *'
+!        WRITE (IU06,*) '* THE NESTING OPTION DOES NOT WORK FOR       *'
+!        WRITE (IU06,*) '* IRREGULAR ALT-LON GRID                     *' 
+!        WRITE (IU06,*) '* IRGG = ',IRGG
+!        WRITE (IU06,*) '* IBOUNC = ',IBOUNC
+!        WRITE (IU06,*) '* IBOUNF = ',IBOUNF
+!        WRITE (IU06,*) '*                                            *'
+!        WRITE (IU06,*) '**********************************************'
+!        CALL WAM_ABORT(__FILENAME__,__LINE__)
+!      ENDIF
 
 
 !*    2.6.1 COARSE GRID OPTION.
